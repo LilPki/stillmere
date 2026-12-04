@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stillmere 清池 — 给 Mac 一方清池</title>
+<meta name="description" content="Stillmere 是一款 Mac 清理工具：拖一片落叶，鱼吃掉的就是垃圾。连 AI Agent 藏起来的几十 GB 也找得到。">
+<meta property="og:title" content="Stillmere 清池 — 给 Mac 一方清池">
+<meta property="og:description" content="拖一片落叶，鱼吃掉的就是垃圾。连 AI Agent 藏起来的几十 GB 也找得到。">
+<meta property="og:image" content="https://lilpki.github.io/stillmere/img/app-dark.jpg">
+<meta property="og:url" content="https://lilpki.github.io/stillmere/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://lilpki.github.io/stillmere/">
+<link rel="icon" href="img/favicon.png">
+<style>
+  :root{
+    --bg:#06161a; --bg2:#0a2228; --ink:#eaf6f4; --mute:#93b3b1; --line:rgba(180,230,225,.12);
+    --teal:#2fd3c0; --blue:#3b82f6; --koi:#ff5a36; --amber:#f2b24a; --green:#57d68d;
+    --radius:20px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  .wrap{width:min(1160px,92vw);margin:0 auto}
+
+  /* nav */
+  nav{position:fixed;inset:0 0 auto 0;z-index:50;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);background:rgba(6,22,26,.6);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;height:64px;gap:28px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:.2px}
+  .brand img{width:30px;height:30px}
+  .brand small{font-weight:500;color:var(--mute);font-size:14px}
+  nav .links{display:flex;gap:26px;margin-left:auto;font-size:14.5px;color:var(--mute)}
+  nav .links a:hover{color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;font-weight:600;transition:transform .2s, box-shadow .2s, background .2s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-sm{padding:8px 16px;font-size:14px;background:var(--ink);color:#05262a}
+  .btn-lg{padding:16px 30px;font-size:17px;color:#fff;background:linear-gradient(135deg,#20c6b4,#2f7bf0);box-shadow:0 10px 40px -10px rgba(47,180,220,.7), inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn-lg:hover{box-shadow:0 16px 50px -10px rgba(47,180,220,.9), inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn svg{width:20px;height:20px}
+
+  /* hero */
+  .hero{position:relative;padding:150px 0 40px;text-align:center;isolation:isolate}
+  .hero::before{content:"";position:absolute;inset:0;z-index:-2;background:url(img/river.jpg) center/cover;opacity:.32;filter:saturate(1.1);
+    mask-image:linear-gradient(#000 30%,transparent 92%);-webkit-mask-image:linear-gradient(#000 30%,transparent 92%)}
+  .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% 30%,rgba(6,22,26,.2),var(--bg) 85%)}
+  .caustic{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.35;mix-blend-mode:screen;
+    background:
+      radial-gradient(40% 25% at 30% 20%,rgba(120,255,235,.18),transparent 70%),
+      radial-gradient(35% 30% at 75% 35%,rgba(90,190,255,.14),transparent 70%);
+    animation:drift 14s ease-in-out infinite alternate}
+  @keyframes drift{to{transform:translate3d(3%,2%,0) scale(1.06)}}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13.5px;color:var(--mute)}
+  .eyebrow b{color:var(--teal);font-weight:600}
+  .hero h1{font-size:clamp(44px,7.4vw,92px);line-height:1.05;letter-spacing:-.02em;margin:22px 0 18px;font-weight:800}
+  .hero h1 em{font-style:normal;background:linear-gradient(120deg,#7ff3e3 10%,#5aa8ff 60%,#ff8a66);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lede{font-size:clamp(17px,2vw,21px);color:var(--mute);max-width:640px;margin:0 auto}
+  .cta{margin-top:36px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .meta{font-size:13px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .meta span{display:inline-flex;align-items:center;gap:6px}
+  .meta i{width:5px;height:5px;border-radius:50%;background:var(--teal);display:inline-block}
+
+  .shot{margin:64px auto 0;width:min(1080px,94vw);border-radius:18px;overflow:hidden;position:relative;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08),0 50px 120px -30px rgba(0,0,0,.8),0 0 140px -40px rgba(47,211,192,.45)}
+  .shot img{width:100%}
+
+  /* sections */
+  section{padding:120px 0}
+  .kicker{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);font-weight:600}
+  h2{font-size:clamp(32px,4.4vw,54px);line-height:1.12;letter-spacing:-.015em;margin:12px 0 16px;font-weight:800}
+  .sub{color:var(--mute);font-size:18px;max-width:560px}
+  .center{text-align:center}.center .sub{margin:0 auto}
+
+  /* metaphor */
+  .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+  .legend .card .dot{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:18px}
+  .legend .card h3{font-size:21px;margin-bottom:6px}
+  .legend .card p{color:var(--mute);font-size:15.5px}
+  .pondwide{margin-top:22px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);position:relative;aspect-ratio:16/9}
+  .pondwide img,.pondwide video{width:100%;height:100%;object-fit:cover;display:block}
+  .tag{position:absolute;white-space:nowrap;padding:7px 13px;border-radius:999px;font-size:13.5px;font-weight:600;background:rgba(6,22,26,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:7px}
+  .tag i{width:8px;height:8px;border-radius:50%}
+
+  /* agent */
+  .agent{background:linear-gradient(180deg,var(--bg),#081d22 30%,#081d22 70%,var(--bg))}
+  .agent-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+  .big{font-size:clamp(64px,9vw,120px);font-weight:800;line-height:1;letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#7fd9cf);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .big-cap{color:var(--mute);font-size:15px;margin-top:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+  .chip{padding:8px 14px;border-radius:10px;font-size:14px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:#cfe7e4;font-family:ui-monospace,"SF Mono",Menlo,monospace}
+  .finds{display:grid;gap:12px;margin-top:34px}
+  .find{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .find b{font-weight:600}.find span{color:var(--mute);font-size:14px;display:block}
+  .find em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700;color:var(--amber)}
+  .find em.ok{color:var(--green)}
+  .framed{border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 90px -30px rgba(0,0,0,.8)}
+
+  /* features */
+  .feat{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+  .feat .card{padding:24px}
+  .feat svg{width:26px;height:26px;stroke:var(--teal);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:16px}
+  .feat h3{font-size:17px;margin-bottom:4px}
+  .feat p{color:var(--mute);font-size:14.5px}
+  .feat .wide{grid-column:span 2;display:flex;gap:22px;align-items:center;overflow:hidden}
+  .feat .wide img{width:46%;border-radius:12px;flex:none}
+
+  /* scenes */
+  .scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:56px}
+  .scene{border-radius:18px;overflow:hidden;position:relative;aspect-ratio:3/4;border:1px solid var(--line);cursor:default}
+  .scene img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .scene:hover img{transform:scale(1.08)}
+  .scene figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 16px;background:linear-gradient(transparent,rgba(4,16,19,.85));font-weight:700;font-size:18px}
+  .scene figcaption span{display:block;font-weight:400;font-size:13.5px;color:var(--mute)}
+
+  /* safety */
+  .safe{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+  .safe .card h3{font-size:17px;margin:14px 0 4px}
+  .safe .card p{font-size:14.5px;color:var(--mute)}
+  .safe .ic{width:36px;height:36px;border-radius:10px;background:rgba(87,214,141,.12);display:grid;place-items:center}
+  .safe .ic svg{width:20px;height:20px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* final */
+  .final{position:relative;text-align:center;padding:150px 0 130px;isolation:isolate;overflow:hidden}
+  .final::before{content:"";position:absolute;inset:0;z-index:-1;background:url(img/pond.jpg) center/cover;opacity:.28;
+    mask-image:radial-gradient(70% 70% at 50% 50%,#000,transparent);-webkit-mask-image:radial-gradient(70% 70% at 50% 50%,#000,transparent)}
+  .final img.icon{width:112px;margin:0 auto 26px;filter:drop-shadow(0 20px 40px rgba(47,150,220,.5))}
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-size:13.5px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.caustic{animation:none}}
+
+  @media (max-width:900px){
+    nav .links{display:none}
+    nav .btn-sm{margin-left:auto}
+    .tag{font-size:12px;padding:5px 10px}
+    .tag:first-of-type{left:auto!important;right:4%}
+    .legend,.safe{grid-template-columns:1fr 1fr}
+    .agent-grid{grid-template-columns:1fr}
+    .feat{grid-template-columns:1fr 1fr}
+    .feat .wide{grid-column:span 2;flex-direction:column;align-items:flex-start}.feat .wide img{width:100%}
+    .scenes{grid-template-columns:1fr 1fr}
+    section{padding:90px 0}
+  }
+  @media (max-width:560px){.legend,.safe,.feat{grid-template-columns:1fr}.feat .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/icon.png" alt="">Stillmere <small>清池</small></a>
+    <div class="links">
+      <a href="#how">怎么用</a>
+      <a href="#agent">AI 垃圾</a>
+      <a href="#features">功能</a>
+      <a href="#safe">安全</a>
+    </div>
+    <a class="btn btn-sm" href="#download">下载</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="caustic"></div>
+  <div class="wrap">
+    <span class="eyebrow"><b>免费</b> 能找到 AI Agent 留下的垃圾</span>
+    <h1>给 Mac<br><em>一方清池</em></h1>
+    <p class="lede">拖一片落叶，鱼吃掉的就是垃圾。<br>连 AI Agent 藏起来的几十 GB，也找得到。</p>
+    <div class="cta">
+      <a class="btn btn-lg dl" href="https://github.com/LilPki/stillmere-releases/releases/download/v1.1/Stillmere-1.1.dmg">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>
+        下载 Mac 版
+      </a>
+      <div class="meta">
+        <span><i></i>免费下载</span>
+        <span><i></i>版本 1.1 · 40 MB</span>
+        <span><i></i>macOS 14 及以上</span>
+        <span><i></i>Apple 芯片与 Intel</span>
+        <span><i></i>经苹果公证</span>
+      </div>
+    </div>
+  </div>
+  <div class="shot reveal"><img src="img/app-dark.jpg" alt="Stillmere 主窗口：珊瑚海场景，可用空间 66.12 GB，可清理 24.59 GB"></div>
+</header>
+
+<section id="how">
+  <div class="wrap center reveal">
+    <div class="kicker">磁盘，是一方水池</div>
+    <h2>一眼看懂，拖一下就清理</h2>
+    <p class="sub">不用读报表。水有多深、哪里能清，池塘都画给你看。</p>
+  </div>
+  <div class="wrap">
+    <div class="legend">
+      <div class="card reveal">
+        <div class="dot" style="background:rgba(59,130,246,.16)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6aa6ff" stroke-width="2" stroke-linecap="round"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg></div>
+        <h3>水深 = 可用空间</h3>
+        <p>磁盘越满，水位越低。清理后，水涨回来。</p>
+      </div>
+      <div class="card reveal">
+        <div class="dot" style="background:rgba(87,214,141,.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#57d68d" stroke-width="2" stroke-linecap="round"><path d="M5 19c8 0 14-6 14-14C11 5 5 10 5 19zM5 19l7-7"/></svg></div>
+        <h3>落叶 = 放心清</h3>
+        <p>缓存、日志、旧安装包。拖进池心，鱼吃掉。</p>
+      </div>
+      <div class="card reveal">
+        <div class="dot" style="background:rgba(242,178,74,.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f2b24a" stroke-width="2" stroke-linejoin="round"><path d="M4 15l3-7 6-3 6 5 1 6-5 3H8z"/></svg></div>
+        <h3>石头 = 你来定</h3>
+        <p>大文件、模型、旧备份。点开看清再决定。</p>
+      </div>
+    </div>
+    <div class="pondwide reveal">
+      <video autoplay muted loop playsinline preload="metadata" poster="img/loop-poster.jpg" aria-label="拖一片落叶到池心，鱼群游来吃掉">
+        <source src="video/stillmere-loop.webm" type="video/webm">
+        <source src="video/stillmere-loop.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="agent" class="agent">
+  <div class="wrap agent-grid">
+    <div class="reveal">
+      <div class="kicker">AI 时代的新垃圾</div>
+      <h2>别的清理软件<br>看不到的地方</h2>
+      <p class="sub">写代码的 Agent 每天往隐藏文件夹里写东西：会话、快照、worktree、模型、无头浏览器。Stillmere 专门去找。</p>
+      <div class="chips">
+        <span class="chip">Claude Code</span><span class="chip">Codex</span><span class="chip">Cursor</span>
+        <span class="chip">Cline</span><span class="chip">Ollama</span><span class="chip">Hugging Face</span>
+        <span class="chip">LM Studio</span><span class="chip">Playwright</span><span class="chip">MCP</span>
+        <span class="chip">git worktree</span><span class="chip">Xcode 模拟器</span><span class="chip">nvm · pyenv · Rust</span>
+      </div>
+      <div class="finds">
+        <div class="find"><div><b>模拟器内部缓存</b><span>关机模拟器里的缓存和日志</span></div><em class="ok">6.44 GB</em></div>
+        <div class="find"><div><b>真机调试符号</b><span>下次连接时自动重新生成</span></div><em>26.24 GB</em></div>
+        <div class="find"><div><b>旧模拟器</b><span>删了再建，随时可回来</span></div><em>61.17 GB</em></div>
+      </div>
+      <p class="big-cap" style="margin-top:14px">数字来自一台开发者 Mac 的实际扫描。</p>
+    </div>
+    <div class="framed reveal"><img src="img/junk.jpg" alt="清理垃圾页面：系统垃圾与开发者垃圾分组"></div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap center reveal">
+    <div class="kicker">该有的，都有</div>
+    <h2>一个应用，管好整台 Mac</h2>
+  </div>
+  <div class="wrap feat">
+    <div class="card reveal"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 11h6M11 8v6"/></svg><h3>智能扫描</h3><p>一键扫，一键清</p></div>
+    <div class="card reveal"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><h3>清理垃圾</h3><p>近 50 类规则，分两档</p></div>
+    <div class="card reveal"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg><h3>空间透镜</h3><p>逐层看谁占了空间</p></div>
+    <div class="card reveal"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/></svg><h3>大文件 · 重复</h3><p>连相似照片也能挑出</p></div>
+    <div class="card reveal"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><h3>应用卸载</h3><p>连残留一起带走</p></div>
+    <div class="card reveal"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/></svg><h3>启动项</h3><p>拖慢开机的，一个个关</p></div>
+    <div class="card reveal"><svg viewBox="0 0 24 24"><path d="M14 7l3-3 3 3-3 3M4 20l9-9M15 13l5 5-2 2-5-5"/><path d="M4 4l5 5"/></svg><h3>系统维护</h3><p>释放内存、DNS、索引</p></div>
+    <div class="card reveal"><svg viewBox="0 0 24 24"><path d="M3 20l5-6 4 3 4-7 5 4"/></svg><h3>增长追踪</h3><p>新冒出来的大文件夹</p></div>
+    <div class="card wide reveal">
+      <img src="img/sea-close.jpg" alt="桌面上的珊瑚海">
+      <div><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>桌面池塘</h3><p>把池塘铺在桌面上。海藻和水位跟着磁盘走，清理后，桌面上的鱼也会吃掉它。</p></div>
+    </div>
+    <div class="card wide reveal">
+      <img src="img/app-light.jpg" alt="浅色外观">
+      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg><h3>菜单栏 · 深浅色 · 中英文</h3><p>CPU、内存、磁盘一眼可见。跟随系统外观与语言。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="scenes" style="padding-top:40px">
+  <div class="wrap center reveal">
+    <div class="kicker">四种水域</div>
+    <h2>挑一片你喜欢的水</h2>
+    <p class="sub">19 种生物，可多可少。</p>
+  </div>
+  <div class="wrap scenes">
+    <figure class="scene reveal"><img src="img/pond-close.jpg" alt=""><figcaption>池塘<span>锦鲤与睡莲</span></figcaption></figure>
+    <figure class="scene reveal"><img src="img/lake-close.jpg" alt=""><figcaption>湖<span>深一点，静一点</span></figcaption></figure>
+    <figure class="scene reveal"><img src="img/river-close.jpg" alt=""><figcaption>江河<span>卵石与鱼群</span></figcaption></figure>
+    <figure class="scene reveal"><img src="img/sea-close.jpg" alt=""><figcaption>珊瑚海<span>蝠鲼、海龟、礁鲨</span></figcaption></figure>
+  </div>
+</section>
+
+<section id="safe">
+  <div class="wrap center reveal">
+    <div class="kicker">安全</div>
+    <h2>宁可少删，不能删错</h2>
+    <p class="sub">每条规则都带保护条件。拿不准的，不收录。</p>
+  </div>
+  <div class="wrap safe">
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/></svg></div><h3>个人数据不碰</h3><p>照片、邮件、信息、钥匙串、iCloud 一律保护。</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>正在用的跳过</h3><p>运行中的应用和工具，不动它的缓存。</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></div><h3>先进废纸篓</h3><p>个人文件默认移到废纸篓，后悔还能找回。</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 8v8M18 10c0 4-6 3-10 6"/></svg></div><h3>未提交的代码不删</h3><p>有改动的 worktree 永远保留，分支也保留。</p></div>
+  </div>
+</section>
+
+<section class="final" id="download">
+  <div class="wrap reveal">
+    <img class="icon" src="img/icon.png" alt="Stillmere 图标">
+    <h2>让 Mac 回到一池静水</h2>
+    <p class="sub" style="margin:0 auto 34px">装好就能用。之后的新版本，会自动问你要不要更新。</p>
+    <div class="cta" style="margin-top:0">
+      <a class="btn btn-lg dl" href="https://github.com/LilPki/stillmere-releases/releases/download/v1.1/Stillmere-1.1.dmg">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>
+        免费下载 Stillmere
+      </a>
+      <div class="meta"><span><i></i>免费下载</span><span><i></i>macOS 14+</span><span><i></i>Apple 芯片与 Intel</span><span><i></i>经苹果公证，打开不报警</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 lilpki · Stillmere 清池</span>
+    <span><a href="https://github.com/LilPki/stillmere-releases/releases">所有版本</a></span>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
